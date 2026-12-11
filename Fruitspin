@@ -1,0 +1,530 @@
+-- Fruit Spin Predictor v2.6 (Visual Only / Client-Side GUI)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Xóa GUI cũ nếu đã chạy trước đó
+local guiName = "FruitSpinPredictorVisual"
+if CoreGui:FindFirstChild(guiName) then
+    CoreGui:FindFirstChild(guiName):Destroy()
+elseif LocalPlayer:FindFirstChild("PlayerGui") and LocalPlayer.PlayerGui:FindFirstChild(guiName) then
+    LocalPlayer.PlayerGui:FindFirstChild(guiName):Destroy()
+end
+
+-- Danh sách trái Mythical ảo để random
+local MythicalFruits = {
+    { Name = "Dragon (East)", Color = Color3.fromRGB(255, 65, 55), IconColor = Color3.fromRGB(70, 220, 100) },
+    { Name = "Dragon (West)", Color = Color3.fromRGB(255, 85, 45), IconColor = Color3.fromRGB(255, 140, 40) },
+    { Name = "Kitsune", Color = Color3.fromRGB(65, 185, 255), IconColor = Color3.fromRGB(100, 220, 255) },
+    { Name = "Leopard", Color = Color3.fromRGB(255, 175, 40), IconColor = Color3.fromRGB(240, 190, 60) },
+    { Name = "Yeti", Color = Color3.fromRGB(140, 225, 255), IconColor = Color3.fromRGB(210, 245, 255) },
+    { Name = "Gas", Color = Color3.fromRGB(185, 95, 255), IconColor = Color3.fromRGB(160, 80, 240) },
+    { Name = "T-Rex", Color = Color3.fromRGB(255, 90, 70), IconColor = Color3.fromRGB(210, 90, 50) },
+    { Name = "Dough", Color = Color3.fromRGB(245, 195, 130), IconColor = Color3.fromRGB(250, 220, 175) }
+}
+
+-- Khởi tạo ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = guiName
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Bảo vệ GUI nếu dùng Executor, ngược lại đưa vào PlayerGui
+pcall(function()
+    ScreenGui.Parent = CoreGui
+end)
+if not ScreenGui.Parent then
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+-- Khung chính (Main Window)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 340, 0, 440)
+MainFrame.Position = UDim2.new(0.5, -170, 0.5, -220)
+MainFrame.BackgroundColor3 = Color3.fromRGB(14, 18, 28)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 18)
+MainCorner.Parent = MainFrame
+
+-- Viền sáng Gradient xung quanh khung chính
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 2.5
+MainStroke.Color = Color3.fromRGB(255, 255, 255)
+MainStroke.Parent = MainFrame
+
+local BorderGradient = Instance.new("UIGradient")
+BorderGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.0, Color3.fromRGB(80, 210, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 120, 255)),
+    ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 255, 255))
+})
+BorderGradient.Rotation = 45
+BorderGradient.Parent = MainStroke
+
+-- ================= HEADER =================
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, -24, 0, 44)
+Header.Position = UDim2.new(0, 12, 0, 10)
+Header.BackgroundTransparency = 1
+Header.Parent = MainFrame
+
+-- Icon trái cây góc trái
+local LogoBox = Instance.new("Frame")
+LogoBox.Size = UDim2.new(0, 36, 0, 36)
+LogoBox.Position = UDim2.new(0, 0, 0.5, -18)
+LogoBox.BackgroundColor3 = Color3.fromRGB(24, 32, 48)
+LogoBox.Parent = Header
+
+local LogoCorner = Instance.new("UICorner")
+LogoCorner.CornerRadius = UDim.new(0, 10)
+LogoCorner.Parent = LogoBox
+
+local LogoStroke = Instance.new("UIStroke")
+LogoStroke.Color = Color3.fromRGB(80, 150, 220)
+LogoStroke.Thickness = 1.2
+LogoStroke.Parent = LogoBox
+
+local LogoIcon = Instance.new("TextLabel")
+LogoIcon.Size = UDim2.new(1, 0, 1, 0)
+LogoIcon.BackgroundTransparency = 1
+LogoIcon.Text = "🫐"
+LogoIcon.TextSize = 20
+LogoIcon.Parent = LogoBox
+
+-- Tiêu đề
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0, 190, 0, 20)
+TitleLabel.Position = UDim2.new(0, 44, 0, 4)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "Fruit Spin Predictor"
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 15
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = Header
+
+local SubTitleLabel = Instance.new("TextLabel")
+SubTitleLabel.Size = UDim2.new(0, 190, 0, 14)
+SubTitleLabel.Position = UDim2.new(0, 44, 0, 23)
+SubTitleLabel.BackgroundTransparency = 1
+SubTitleLabel.Text = "FRUIT SPIN • PREDICTOR v2.6"
+SubTitleLabel.Font = Enum.Font.GothamSemibold
+SubTitleLabel.TextSize = 9
+SubTitleLabel.TextColor3 = Color3.fromRGB(130, 155, 190)
+SubTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+SubTitleLabel.Parent = Header
+
+-- Nút Thu nhỏ (-) & Đóng (X)
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 28, 0, 28)
+MinBtn.Position = UDim2.new(1, -62, 0.5, -14)
+MinBtn.BackgroundColor3 = Color3.fromRGB(30, 38, 52)
+MinBtn.Text = "—"
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 12
+MinBtn.TextColor3 = Color3.fromRGB(220, 230, 245)
+MinBtn.Parent = Header
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 8)
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -28, 0.5, -14)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(30, 38, 52)
+CloseBtn.Text = "✕"
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 13
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Parent = Header
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
+
+-- ================= ENABLE TOGGLE BOX =================
+local ToggleBox = Instance.new("Frame")
+ToggleBox.Size = UDim2.new(1, -24, 0, 48)
+ToggleBox.Position = UDim2.new(0, 12, 0, 62)
+ToggleBox.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
+ToggleBox.Parent = MainFrame
+Instance.new("UICorner", ToggleBox).CornerRadius = UDim.new(0, 12)
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Color = Color3.fromRGB(55, 75, 105)
+ToggleStroke.Thickness = 1
+ToggleStroke.Parent = ToggleBox
+
+local EnableTitle = Instance.new("TextLabel")
+EnableTitle.Size = UDim2.new(0, 200, 0, 18)
+EnableTitle.Position = UDim2.new(0, 14, 0, 7)
+EnableTitle.BackgroundTransparency = 1
+EnableTitle.Text = "Enable Fruit Predictor"
+EnableTitle.Font = Enum.Font.GothamBold
+EnableTitle.TextSize = 13
+EnableTitle.TextColor3 = Color3.fromRGB(245, 248, 255)
+EnableTitle.TextXAlignment = Enum.TextXAlignment.Left
+EnableTitle.Parent = ToggleBox
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Size = UDim2.new(0, 100, 0, 14)
+StatusText.Position = UDim2.new(0, 14, 0, 26)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "ON"
+StatusText.Font = Enum.Font.GothamBold
+StatusText.TextSize = 11
+StatusText.TextColor3 = Color3.fromRGB(55, 210, 255)
+StatusText.TextXAlignment = Enum.TextXAlignment.Left
+StatusText.Parent = ToggleBox
+
+-- Switch gạt ON/OFF
+local SwitchBg = Instance.new("TextButton")
+SwitchBg.Size = UDim2.new(0, 48, 0, 24)
+SwitchBg.Position = UDim2.new(1, -60, 0.5, -12)
+SwitchBg.BackgroundColor3 = Color3.fromRGB(50, 165, 255)
+SwitchBg.Text = ""
+SwitchBg.AutoButtonColor = false
+SwitchBg.Parent = ToggleBox
+Instance.new("UICorner", SwitchBg).CornerRadius = UDim.new(1, 0)
+
+local SwitchGrad = Instance.new("UIGradient")
+SwitchGrad.Color = ColorSequence.new(Color3.fromRGB(45, 185, 255), Color3.fromRGB(145, 95, 255))
+SwitchGrad.Parent = SwitchBg
+
+local SwitchKnob = Instance.new("Frame")
+SwitchKnob.Size = UDim2.new(0, 18, 0, 18)
+SwitchKnob.Position = UDim2.new(1, -21, 0.5, -9)
+SwitchKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SwitchKnob.Parent = SwitchBg
+Instance.new("UICorner", SwitchKnob).CornerRadius = UDim.new(1, 0)
+
+-- ================= 3 FEATURE PILLS =================
+local PillsRow = Instance.new("Frame")
+PillsRow.Size = UDim2.new(1, -24, 0, 44)
+PillsRow.Position = UDim2.new(0, 12, 0, 118)
+PillsRow.BackgroundTransparency = 1
+PillsRow.Parent = MainFrame
+
+local function CreateFeaturePill(text, posScale, bgColor, strokeColor, dotColor)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.315, 0, 1, 0)
+    btn.Position = UDim2.new(posScale, 0, 0, 0)
+    btn.BackgroundColor3 = bgColor
+    btn.Text = ""
+    btn.Parent = PillsRow
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = strokeColor
+    stroke.Thickness = 1.4
+    stroke.Parent = btn
+
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.new(0, 7, 0, 7)
+    dot.Position = UDim2.new(0, 10, 0.5, -3.5)
+    dot.BackgroundColor3 = dotColor
+    dot.Parent = btn
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -24, 1, 0)
+    lbl.Position = UDim2.new(0, 20, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 11
+    lbl.TextColor3 = Color3.fromRGB(245, 248, 255)
+    lbl.TextWrapped = true
+    lbl.Parent = btn
+
+    local active = true
+    btn.MouseButton1Click:Connect(function()
+        active = not active
+        dot.BackgroundColor3 = active and dotColor or Color3.fromRGB(90, 95, 110)
+        btn.BackgroundTransparency = active and 0 or 0.55
+    end)
+    return btn
+end
+
+CreateFeaturePill("Boost\nLuck", 0, Color3.fromRGB(28, 72, 34), Color3.fromRGB(70, 185, 75), Color3.fromRGB(100, 255, 100))
+CreateFeaturePill("Bypass\nTime", 0.342, Color3.fromRGB(22, 68, 82), Color3.fromRGB(55, 185, 210), Color3.fromRGB(80, 235, 255))
+CreateFeaturePill("Bypass\nMoney", 0.685, Color3.fromRGB(82, 66, 20), Color3.fromRGB(205, 165, 45), Color3.fromRGB(255, 215, 65))
+
+-- ================= DETECTED & STATUS ROW =================
+local StatusRow = Instance.new("Frame")
+StatusRow.Size = UDim2.new(1, -24, 0, 26)
+StatusRow.Position = UDim2.new(0, 12, 0, 170)
+StatusRow.BackgroundTransparency = 1
+StatusRow.Parent = MainFrame
+
+local DetectedBadge = Instance.new("Frame")
+DetectedBadge.Size = UDim2.new(0, 96, 0, 24)
+DetectedBadge.BackgroundColor3 = Color3.fromRGB(58, 24, 28)
+DetectedBadge.Parent = StatusRow
+Instance.new("UICorner", DetectedBadge).CornerRadius = UDim.new(1, 0)
+
+local DetStroke = Instance.new("UIStroke")
+DetStroke.Color = Color3.fromRGB(165, 55, 55)
+DetStroke.Thickness = 1
+DetStroke.Parent = DetectedBadge
+
+local RedDot = Instance.new("Frame")
+RedDot.Size = UDim2.new(0, 8, 0, 8)
+RedDot.Position = UDim2.new(0, 10, 0.5, -4)
+RedDot.BackgroundColor3 = Color3.fromRGB(255, 75, 65)
+RedDot.Parent = DetectedBadge
+Instance.new("UICorner", RedDot).CornerRadius = UDim.new(1, 0)
+
+local DetText = Instance.new("TextLabel")
+DetText.Size = UDim2.new(1, -24, 1, 0)
+DetText.Position = UDim2.new(0, 22, 0, 0)
+DetText.BackgroundTransparency = 1
+DetText.Text = "Detected"
+DetText.Font = Enum.Font.GothamBold
+DetText.TextSize = 11
+DetText.TextColor3 = Color3.fromRGB(245, 95, 85)
+DetText.TextXAlignment = Enum.TextXAlignment.Left
+DetText.Parent = DetectedBadge
+
+local ReadyText = Instance.new("TextLabel")
+ReadyText.Size = UDim2.new(0, 130, 1, 0)
+ReadyText.Position = UDim2.new(1, -130, 0, 0)
+ReadyText.BackgroundTransparency = 1
+ReadyText.Text = "Next roll ready"
+ReadyText.Font = Enum.Font.GothamSemibold
+ReadyText.TextSize = 11
+ReadyText.TextColor3 = Color3.fromRGB(215, 225, 240)
+ReadyText.TextXAlignment = Enum.TextXAlignment.Right
+ReadyText.Parent = StatusRow
+
+-- ================= DISPLAY CARD (NEXT SHOP FRUIT) =================
+local DisplayCard = Instance.new("Frame")
+DisplayCard.Size = UDim2.new(1, -24, 0, 152)
+DisplayCard.Position = UDim2.new(0, 12, 0, 202)
+DisplayCard.BackgroundColor3 = Color3.fromRGB(22, 28, 42)
+DisplayCard.Parent = MainFrame
+Instance.new("UICorner", DisplayCard).CornerRadius = UDim.new(0, 12)
+
+local CardStroke = Instance.new("UIStroke")
+CardStroke.Color = Color3.fromRGB(165, 145, 95)
+CardStroke.Thickness = 1.2
+CardStroke.Parent = DisplayCard
+
+local NextHeader = Instance.new("TextLabel")
+NextHeader.Size = UDim2.new(1, 0, 0, 20)
+NextHeader.Position = UDim2.new(0, 0, 0, 6)
+NextHeader.BackgroundTransparency = 1
+NextHeader.Text = "NEXT SHOP FRUIT"
+NextHeader.Font = Enum.Font.GothamBold
+NextHeader.TextSize = 11
+NextHeader.TextColor3 = Color3.fromRGB(225, 232, 245)
+NextHeader.Parent = DisplayCard
+
+-- Vòng tròn phát sáng hiển thị trái
+local OuterRing = Instance.new("Frame")
+OuterRing.Size = UDim2.new(0, 64, 0, 64)
+OuterRing.Position = UDim2.new(0.5, -32, 0, 28)
+OuterRing.BackgroundColor3 = Color3.fromRGB(45, 20, 28)
+OuterRing.Parent = DisplayCard
+Instance.new("UICorner", OuterRing).CornerRadius = UDim.new(1, 0)
+
+local OuterStroke = Instance.new("UIStroke")
+OuterStroke.Color = Color3.fromRGB(245, 195, 75)
+OuterStroke.Thickness = 2.2
+OuterStroke.Parent = OuterRing
+
+local FruitCore = Instance.new("Frame")
+FruitCore.Size = UDim2.new(0, 44, 0, 44)
+FruitCore.Position = UDim2.new(0.5, -22, 0.5, -22)
+FruitCore.BackgroundColor3 = Color3.fromRGB(70, 220, 100)
+FruitCore.Parent = OuterRing
+Instance.new("UICorner", FruitCore).CornerRadius = UDim.new(1, 0)
+
+local FruitEmoji = Instance.new("TextLabel")
+FruitEmoji.Size = UDim2.new(1, 0, 1, 0)
+FruitEmoji.BackgroundTransparency = 1
+FruitEmoji.Text = "🐉"
+FruitEmoji.TextSize = 26
+FruitEmoji.Parent = FruitCore
+
+-- Dấu sao lấp lánh bên phải
+local Sparkle = Instance.new("TextLabel")
+Sparkle.Size = UDim2.new(0, 20, 0, 20)
+Sparkle.Position = UDim2.new(0.5, 48, 0, 56)
+Sparkle.BackgroundTransparency = 1
+Sparkle.Text = "✦"
+Sparkle.TextSize = 16
+Sparkle.TextColor3 = Color3.fromRGB(255, 245, 190)
+Sparkle.Parent = DisplayCard
+
+-- Tên trái cây (Dragon (East))
+local FruitNameLabel = Instance.new("TextLabel")
+FruitNameLabel.Size = UDim2.new(1, 0, 0, 22)
+FruitNameLabel.Position = UDim2.new(0, 0, 0, 94)
+FruitNameLabel.BackgroundTransparency = 1
+FruitNameLabel.Text = "Dragon (East)"
+FruitNameLabel.Font = Enum.Font.GothamBlack
+FruitNameLabel.TextSize = 17
+FruitNameLabel.TextColor3 = Color3.fromRGB(255, 65, 55)
+FruitNameLabel.Parent = DisplayCard
+
+-- Badge MYTHICAL
+local RarityBadge = Instance.new("Frame")
+RarityBadge.Size = UDim2.new(0, 82, 0, 16)
+RarityBadge.Position = UDim2.new(0.5, -41, 0, 117)
+RarityBadge.BackgroundColor3 = Color3.fromRGB(165, 32, 32)
+RarityBadge.Parent = DisplayCard
+Instance.new("UICorner", RarityBadge).CornerRadius = UDim.new(1, 0)
+
+local RarityStroke = Instance.new("UIStroke")
+RarityStroke.Color = Color3.fromRGB(255, 115, 105)
+RarityStroke.Thickness = 1
+RarityStroke.Parent = RarityBadge
+
+local RarityText = Instance.new("TextLabel")
+RarityText.Size = UDim2.new(1, 0, 1, 0)
+RarityText.BackgroundTransparency = 1
+RarityText.Text = "MYTHICAL"
+RarityText.Font = Enum.Font.GothamBold
+RarityText.TextSize = 9
+RarityText.TextColor3 = Color3.fromRGB(255, 255, 255)
+RarityText.Parent = RarityBadge
+
+-- Dòng thông tin Drop
+local DropInfoLabel = Instance.new("TextLabel")
+DropInfoLabel.Size = UDim2.new(1, -10, 0, 16)
+DropInfoLabel.Position = UDim2.new(0, 5, 0, 134)
+DropInfoLabel.BackgroundTransparency = 1
+DropInfoLabel.RichText = true
+DropInfoLabel.Text = 'Shop Drop: Dragon (East) | Rarity: <font color="#FF453A"><b>Mythical</b></font>'
+DropInfoLabel.Font = Enum.Font.GothamSemibold
+DropInfoLabel.TextSize = 10
+DropInfoLabel.TextColor3 = Color3.fromRGB(215, 220, 235)
+DropInfoLabel.Parent = DisplayCard
+
+-- ================= REFRESH FRUIT BUTTON =================
+local RefreshBtn = Instance.new("TextButton")
+RefreshBtn.Size = UDim2.new(1, -24, 0, 38)
+RefreshBtn.Position = UDim2.new(0, 12, 0, 362)
+RefreshBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+RefreshBtn.Text = "Refresh Fruit"
+RefreshBtn.Font = Enum.Font.GothamBold
+RefreshBtn.TextSize = 15
+RefreshBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+RefreshBtn.Parent = MainFrame
+Instance.new("UICorner", RefreshBtn).CornerRadius = UDim.new(0, 11)
+
+local RefreshGrad = Instance.new("UIGradient")
+RefreshGrad.Color = ColorSequence.new(Color3.fromRGB(55, 200, 255), Color3.fromRGB(165, 65, 245))
+RefreshGrad.Parent = RefreshBtn
+
+-- ================= FOOTER =================
+local DiscordBtn = Instance.new("TextButton")
+DiscordBtn.Size = UDim2.new(0, 148, 0, 26)
+DiscordBtn.Position = UDim2.new(0, 12, 0, 406)
+DiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+DiscordBtn.Text = "Discord Server"
+DiscordBtn.Font = Enum.Font.GothamBold
+DiscordBtn.TextSize = 11
+DiscordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+DiscordBtn.Parent = MainFrame
+Instance.new("UICorner", DiscordBtn).CornerRadius = UDim.new(1, 0)
+
+local KeybindLabel = Instance.new("TextLabel")
+KeybindLabel.Size = UDim2.new(0, 150, 0, 26)
+KeybindLabel.Position = UDim2.new(1, -162, 0, 406)
+KeybindLabel.BackgroundTransparency = 1
+KeybindLabel.Text = "RightControl = hide"
+KeybindLabel.Font = Enum.Font.GothamSemibold
+KeybindLabel.TextSize = 11
+KeybindLabel.TextColor3 = Color3.fromRGB(190, 200, 218)
+KeybindLabel.TextXAlignment = Enum.TextXAlignment.Right
+KeybindLabel.Parent = MainFrame
+
+-- ================= LOGIC & HIỆU ỨNG TƯƠNG TÁC =================
+local isEnabled = true
+local isSpinning = false
+
+-- Bật/tắt công tắc Enable Fruit Predictor
+SwitchBg.MouseButton1Click:Connect(function()
+    isEnabled = not isEnabled
+    StatusText.Text = isEnabled and "ON" or "OFF"
+    StatusText.TextColor3 = isEnabled and Color3.fromRGB(55, 210, 255) or Color3.fromRGB(150, 155, 170)
+
+    local targetPos = isEnabled and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+    TweenService:Create(SwitchKnob, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Position = targetPos }):Play()
+    SwitchGrad.Enabled = isEnabled
+    if not isEnabled then
+        SwitchBg.BackgroundColor3 = Color3.fromRGB(60, 68, 85)
+    else
+        SwitchBg.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    end
+end)
+
+-- Hàm quay hiệu ứng tìm trái Mythical ảo
+local function SpinVisualFruit()
+    if isSpinning or not isEnabled then return end
+    isSpinning = true
+    RefreshBtn.Text = "Predicting..."
+    ReadyText.Text = "Scanning seed..."
+
+    local startTime = tick()
+    local duration = 1.1
+
+    while tick() - startTime < duration do
+        local rand = MythicalFruits[math.random(1, #MythicalFruits)]
+        FruitNameLabel.Text = rand.Name
+        FruitNameLabel.TextColor3 = rand.Color
+        FruitCore.BackgroundColor3 = rand.IconColor
+        task.wait(0.06)
+    end
+
+    local finalFruit = MythicalFruits[math.random(1, #MythicalFruits)]
+    FruitNameLabel.Text = finalFruit.Name
+    FruitNameLabel.TextColor3 = finalFruit.Color
+    FruitCore.BackgroundColor3 = finalFruit.IconColor
+    DropInfoLabel.Text = 'Shop Drop: ' .. finalFruit.Name .. ' | Rarity: <font color="#FF453A"><b>Mythical</b></font>'
+
+    RefreshBtn.Text = "Refresh Fruit"
+    ReadyText.Text = "Next roll ready"
+    isSpinning = false
+end
+
+RefreshBtn.MouseButton1Click:Connect(SpinVisualFruit)
+
+-- Copy link Discord giả lập
+DiscordBtn.MouseButton1Click:Connect(function()
+    DiscordBtn.Text = "Copied Invite!"
+    if setclipboard then
+        pcall(function() setclipboard("https://discord.gg/predictor") end)
+    end
+    task.wait(1.5)
+    DiscordBtn.Text = "Discord Server"
+end)
+
+-- Đóng & Thu nhỏ GUI
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    for _, child in ipairs(MainFrame:GetChildren()) do
+        if child ~= Header and child:IsA("GuiObject") then
+            child.Visible = not minimized
+        end
+    end
+    MainFrame.Size = minimized and UDim2.new(0, 340, 0, 58) or UDim2.new(0, 340, 0, 440)
+end)
+
+-- Phím tắt RightControl để ẩn/hiện menu
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.RightControl then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
